@@ -1,0 +1,19 @@
+{
+  "name": "agentdevlabs-examples",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "openai": "node --env-file-if-exists=.env record-replay-openai.mjs",
+    "anthropic": "node --env-file-if-exists=.env record-replay-anthropic.mjs",
+    "test": "node --env-file-if-exists=.env --test",
+    "test:replay": "agentdevlabs replay --group examples -- node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": ">=0.50.1 <2",
+    "agentdevlabs": "^0.5.0",
+    "openai": "^7"
+  }
+}

@@ -1,0 +1,57 @@
+# Copy this file to .github/workflows/tests.yml in your own repository.
+#
+# Record the group once on your machine:
+#   AGENT_DEV_LABS_GROUP=examples AGENT_DEV_LABS_MODE=capture python -m pytest
+#   AGENT_DEV_LABS_GROUP=examples AGENT_DEV_LABS_MODE=capture node --test
+#
+# CI then replays only that group. A call with no recording in the group fails
+# with an error naming it, and does not go to the provider.
+#
+# Repository secret:
+#   AGENT_DEV_LABS_TOKEN  a replay-only service token (an owner or admin creates
+#                         it in the console's Access tokens page)
+#
+# OPENAI_API_KEY is a dummy: the provider SDK needs a key to build a client, but
+# strict replay sends no call to the provider, so no real key belongs in CI.
+# An Anthropic app sets ANTHROPIC_API_KEY the same way.
+
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      AGENT_DEV_LABS_TOKEN: ${{ secrets.AGENT_DEV_LABS_TOKEN }}
+      OPENAI_API_KEY: replay-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The agentdevlabs CLI needs Node 22.12 or later, in a Python project too.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -r python/requirements.txt
+      - working-directory: python
+        run: npx --yes agentdevlabs replay --group examples -- python -m pytest
+
+  javascript:
+    runs-on: ubuntu-latest
+    env:
+      AGENT_DEV_LABS_TOKEN: ${{ secrets.AGENT_DEV_LABS_TOKEN }}
+      OPENAI_API_KEY: replay-only
+    defaults:
+      run:
+        working-directory: javascript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx agentdevlabs replay --group examples -- node --test

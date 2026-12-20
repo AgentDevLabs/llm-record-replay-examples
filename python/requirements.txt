@@ -1,0 +1,4 @@
+agentdevlabs[openai,anthropic]>=0.5
+pytest>=8
+# Only for langchain_init.py
+langchain-openai>=1
